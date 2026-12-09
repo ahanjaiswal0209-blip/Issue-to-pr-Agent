@@ -1,15 +1,18 @@
-import { parseIssueUrl } from "./github/parseIssueUrl.js";
-import { fetchIssue } from "./github/fetchIssue.js";
-import { cloneRepo } from "./github/cloneRepo.js";
-import { getFileTree } from "./repo/getFileTree.js";
+import { prepareRun } from "./prepareRun.js";
 
-const parsed = parseIssueUrl("https://github.com/expressjs/express/issues/1");
-const issue = await fetchIssue(parsed);
-console.log(issue);
+const issueUrl = process.argv[2];
 
-const repoPath = await cloneRepo(parsed);
-console.log("Cloned at:", repoPath);
+if (!issueUrl) {
+  console.error("Usage: node src/index.js <github-issue-url>");
+  process.exit(1);
+}
 
-const files = await getFileTree(repoPath);
-console.log(`Total files: ${files.length}`);
-console.log(files.slice(0, 20));
+try {
+  const { issue, repoPath, fileTree } = await prepareRun(issueUrl);
+  console.log("Issue:", issue.title);
+  console.log("Repo at:", repoPath);
+  console.log("Files:", fileTree.length);
+} catch (err) {
+  console.error("❌", err.message);
+  process.exit(1);
+}
