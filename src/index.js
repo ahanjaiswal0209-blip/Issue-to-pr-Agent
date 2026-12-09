@@ -1,4 +1,6 @@
 import { parseIssueUrl } from "./github/parseIssueUrl.js";
+import { fetchIssue } from "./github/fetchIssue.js";
 
-const result = parseIssueUrl("https://github.com/expressjs/express/pulls/1");
-console.log(result);
+const parsed = parseIssueUrl("https://github.com/expressjs/express/issues/1");
+const issue = await fetchIssue(parsed);
+console.log(issue);
