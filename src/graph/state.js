@@ -15,6 +15,7 @@ export const AgentState = Annotation.Root({
     },
     default: () => [],
   }),
+  readerSummary: Annotation(),
   researchRounds: Annotation({
     reducer: (oldValue, newValue) => newValue,
     default: () => 0,
