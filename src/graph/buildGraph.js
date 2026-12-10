@@ -3,10 +3,12 @@ import { AgentState } from "./state.js";
 import * as nodes from "./nodes.js";
 import { routeAfterPlanner, routeAfterTests } from "./routers.js";
 
+import { codeReader } from "../agents/codeReader.js";
+
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
     // 1. Agents register karo
-    .addNode("code_reader", nodes.codeReader)
+    .addNode("code_reader", codeReader)
     .addNode("planner", nodes.planner)
     .addNode("code_writer", nodes.codeWriter)
     .addNode("test_writer", nodes.testWriter)

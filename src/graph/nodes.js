@@ -1,6 +1,10 @@
 export async function codeReader(state) {
   console.log("📖 Code Reader: files padh raha hoon");
-  return { codeContext: "dummy code context", logs: ["reader done"] };
+  return {
+    codeContext: [{ path: "dummy.js", content: "dummy code" }],
+    researchRounds: state.researchRounds + 1,
+    logs: ["reader done"],
+  };
 }
 
 export async function planner(state) {

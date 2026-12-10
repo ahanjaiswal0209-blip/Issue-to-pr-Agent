@@ -7,7 +7,20 @@ export const AgentState = Annotation.Root({
   fileTree: Annotation(),
 
   // Agents bharenge
-  codeContext: Annotation(),
+  codeContext: Annotation({
+    reducer: (oldFiles, newFiles) => {
+      const byPath = new Map(oldFiles.map((f) => [f.path, f]));
+      for (const file of newFiles) byPath.set(file.path, file);
+      return [...byPath.values()];
+    },
+    default: () => [],
+  }),
+  readerSummary: Annotation(),
+  researchRounds: Annotation({
+    reducer: (oldValue, newValue) => newValue,
+    default: () => 0,
+  }),
+
   plan: Annotation(),
   patch: Annotation(),
   tests: Annotation(),

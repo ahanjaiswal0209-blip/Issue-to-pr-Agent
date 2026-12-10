@@ -18,6 +18,11 @@ try {
   console.log("\n📋 Logs:", finalState.logs);
   console.log("🔁 Attempts:", finalState.attempts);
   console.log("🔗 PR:", finalState.prUrl);
+  console.log(
+    "📂 Context files:",
+    finalState.codeContext.map((f) => f.path),
+  );
+  console.log("📝 Reader summary:", finalState.readerSummary);
 } catch (err) {
   console.error("❌", err.message);
   process.exit(1);

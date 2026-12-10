@@ -1,8 +1,10 @@
 const MAX_ATTEMPTS = 3;
+const MAX_RESEARCH_ROUNDS = 2;
 
 export function routeAfterPlanner(state) {
-  // TODO(phase-3): research rounds ki limit, warna infinite loop ho sakta hai
-  return state.plan.complexity === "complex" ? "complex" : "simple";
+  const wantsMore = state.plan.complexity === "complex";
+  if (wantsMore && state.researchRounds < MAX_RESEARCH_ROUNDS) return "complex";
+  return "simple";
 }
 
 export function routeAfterTests(state) {
