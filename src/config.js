@@ -1,12 +1,13 @@
 import "dotenv/config";
 
-const githubToken = process.env.GITHUB_TOKEN;
-
-if (!githubToken) {
-  throw new Error("GITHUB_TOKEN missing hai .env mein");
+function requireEnv(name) {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} missing hai .env mein`);
+  return value;
 }
 
 export const config = {
-  githubToken,
+  githubToken: requireEnv("GITHUB_TOKEN"),
+  googleApiKey: requireEnv("GOOGLE_API_KEY"),
   workspaceDir: "workspace",
 };

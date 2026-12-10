@@ -12,9 +12,11 @@
   "type": "module",
   "dependencies": {
     "@langchain/core": "^1.5.4",
+    "@langchain/google-genai": "^2.3.9",
     "@langchain/langgraph": "^1.7.8",
     "@octokit/rest": "^22.0.1",
     "dotenv": "^18.0.10",
-    "simple-git": "^4.3.0"
+    "simple-git": "^4.3.0",
+    "zod": "^4.6.7"
   }
 }
