@@ -19,6 +19,12 @@ const IGNORED_EXTENSIONS = new Set([
   ".woff2",
   ".lock",
 ]);
+
+const IGNORED_FILES = new Set([
+  "package-lock.json",
+  "yarn.lock",
+  "pnpm-lock.yaml",
+]);
 const MAX_FILES = 500;
 
 export async function getFileTree(rootPath) {
@@ -37,7 +43,7 @@ export async function getFileTree(rootPath) {
         if (!IGNORED_DIRS.has(entry.name)) await walk(fullPath);
       } else {
         const ext = path.extname(entry.name).toLowerCase();
-        if (!IGNORED_EXTENSIONS.has(ext)) {
+        if (!IGNORED_EXTENSIONS.has(ext) && !IGNORED_FILES.has(entry.name)) {
           files.push(
             path.relative(rootPath, fullPath).split(path.sep).join("/"),
           );
