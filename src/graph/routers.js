@@ -10,3 +10,11 @@ export function routeAfterTests(state) {
   if (state.attempts >= MAX_ATTEMPTS) return "give_up";
   return "retry";
 }
+
+const MAX_RESEARCH_ROUNDS = 2;
+
+export function routeAfterPlanner(state) {
+  const wantsMore = state.plan.complexity === "complex";
+  if (wantsMore && state.researchRounds < MAX_RESEARCH_ROUNDS) return "complex";
+  return "simple";
+}
