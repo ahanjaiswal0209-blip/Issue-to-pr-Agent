@@ -4,12 +4,13 @@ import * as nodes from "./nodes.js";
 import { routeAfterPlanner, routeAfterTests } from "./routers.js";
 
 import { codeReader } from "../agents/codeReader.js";
+import { planner } from "../agents/planner.js";
 
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
     // 1. Agents register karo
     .addNode("code_reader", codeReader)
-    .addNode("planner", nodes.planner)
+    .addNode("planner", planner)
     .addNode("code_writer", nodes.codeWriter)
     .addNode("test_writer", nodes.testWriter)
     .addNode("run_tests", nodes.runTests)
@@ -24,14 +25,14 @@ export function buildGraph() {
     .addEdge("pr_opener", END)
 
     // 3. If-else raaste
-    .addConditionalEdges("planner", routeAfterPlanner, {
-      simple: "code_writer",
-      complex: "code_reader",
-    })
     .addConditionalEdges("run_tests", routeAfterTests, {
       pass: "pr_opener",
       retry: "code_writer",
       give_up: END,
+    })
+    .addConditionalEdges("planner", routeAfterPlanner, {
+      ready: "code_writer",
+      need_context: "code_reader",
     });
 
   return workflow.compile();

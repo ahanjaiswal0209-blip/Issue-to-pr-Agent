@@ -23,6 +23,7 @@ try {
     finalState.codeContext.map((f) => f.path),
   );
   console.log("📝 Reader summary:", finalState.readerSummary);
+  console.log("🧠 Plan:", JSON.stringify(finalState.plan, null, 2));
 } catch (err) {
   console.error("❌", err.message);
   process.exit(1);

@@ -18,7 +18,12 @@ Rules:
 
 const MAX_BODY_CHARS = 4000;
 
-export function buildCodeReaderTask({ issue, fileTree, alreadyRead }) {
+export function buildCodeReaderTask({
+  issue,
+  fileTree,
+  alreadyRead,
+  missingContext,
+}) {
   const body = issue.body.slice(0, MAX_BODY_CHARS) || "(no description)";
 
   let task = `## Issue #${issue.number}: ${issue.title}
@@ -33,6 +38,10 @@ ${fileTree.join("\n")}`;
 
   if (alreadyRead.length > 0) {
     task += `\n\n## Already read in an earlier round (do not read again)\n${alreadyRead.join("\n")}`;
+  }
+
+  if (missingContext) {
+    task += `\n\n## The Planner needs more context\n${missingContext}\nFocus on finding this.`;
   }
 
   return task + "\n\nFind the files relevant to this issue.";
