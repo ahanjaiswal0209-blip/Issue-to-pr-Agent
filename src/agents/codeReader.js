@@ -26,6 +26,9 @@ export async function codeReader(state) {
 
   // 2. Starting conversation
   const alreadyRead = state.codeContext.map((f) => f.path);
+  const missingContext = state.plan?.needsMoreContext
+    ? state.plan.missingContext
+    : "";
   const messages = [
     new SystemMessage(CODE_READER_SYSTEM_PROMPT),
     new HumanMessage(
@@ -33,6 +36,7 @@ export async function codeReader(state) {
         issue: state.issue,
         fileTree: state.fileTree,
         alreadyRead,
+        missingContext,
       }),
     ),
   ];
