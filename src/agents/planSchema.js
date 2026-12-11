@@ -12,6 +12,9 @@ export const PlanSchema = z.object({
   filesToChange: z
     .array(
       z.object({
+        action: z
+          .enum(["modify", "create"])
+          .describe("modify = edit an existing file, create = add a new file"),
         path: z
           .string()
           .describe(
@@ -22,7 +25,7 @@ export const PlanSchema = z.object({
           .describe("What to change in this file, in plain words"),
       }),
     )
-    .describe("Files that must be edited. Usually 1 to 3."),
+    .describe("Files that must be edited or created. Usually 1 to 3."),
   steps: z
     .array(z.string())
     .describe("Ordered implementation steps for the Code Writer"),
