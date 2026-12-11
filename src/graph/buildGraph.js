@@ -33,11 +33,6 @@ export function buildGraph() {
       pass: "pr_opener",
       retry: "code_writer",
       give_up: END,
-    })
-    .addConditionalEdges("planner", routeAfterPlanner, {
-      ready: "code_writer",
-      need_context: "code_reader",
     });
-
   return workflow.compile();
 }
