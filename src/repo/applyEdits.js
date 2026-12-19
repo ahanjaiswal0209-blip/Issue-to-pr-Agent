@@ -11,9 +11,14 @@ function countOccurrences(text, search) {
   return count;
 }
 
+function toLF(text) {
+  return text.replace(/\r\n/g, "\n");
+}
+
 export async function applyEdits(repoPath, edits) {
   const repoRoot = path.resolve(repoPath);
-  const pending = new Map(); // full path -> new file content
+  const pending = new Map(); // full path -> new content (always "\n")
+  const lineEndings = new Map(); // full path -> original line ending
   const errors = [];
 
   // Phase A: check every edit in memory, write nothing yet
@@ -21,6 +26,8 @@ export async function applyEdits(repoPath, edits) {
     const edit = edits[i];
     const label = `Edit ${i + 1} (${edit.path})`;
     const fullPath = path.resolve(repoRoot, edit.path);
+    const oldText = toLF(edit.oldText);
+    const newText = toLF(edit.newText);
 
     if (!fullPath.startsWith(repoRoot + path.sep)) {
       errors.push(`${label}: path is outside the repository.`);
@@ -30,18 +37,20 @@ export async function applyEdits(repoPath, edits) {
     let current = pending.get(fullPath);
     if (current === undefined) {
       try {
-        current = await fs.readFile(fullPath, "utf-8");
+        const raw = await fs.readFile(fullPath, "utf-8");
+        lineEndings.set(fullPath, raw.includes("\r\n") ? "\r\n" : "\n");
+        current = toLF(raw);
       } catch {
         current = null; // file does not exist
       }
     }
 
-    if (edit.oldText === "") {
+    if (oldText === "") {
       if (current !== null) {
         errors.push(`${label}: file already exists. Use oldText to modify it.`);
         continue;
       }
-      pending.set(fullPath, edit.newText);
+      pending.set(fullPath, newText);
       continue;
     }
 
@@ -50,7 +59,7 @@ export async function applyEdits(repoPath, edits) {
       continue;
     }
 
-    const count = countOccurrences(current, edit.oldText);
+    const count = countOccurrences(current, oldText);
     if (count === 0) {
       errors.push(
         `${label}: oldText was not found. Copy it exactly from the current file.`,
@@ -66,19 +75,20 @@ export async function applyEdits(repoPath, edits) {
 
     pending.set(
       fullPath,
-      current.replace(edit.oldText, () => edit.newText),
+      current.replace(oldText, () => newText),
     );
   }
 
-  // If anything failed, write nothing
   if (errors.length > 0) {
     return { applied: false, errors, changedFiles: [] };
   }
 
-  // Phase B: every edit is valid, now write to disk
+  // Phase B: write to disk, restoring each file's original line ending
   for (const [fullPath, content] of pending) {
+    const eol = lineEndings.get(fullPath) ?? "\n";
+    const output = eol === "\r\n" ? content.replace(/\n/g, "\r\n") : content;
     await fs.mkdir(path.dirname(fullPath), { recursive: true });
-    await fs.writeFile(fullPath, content, "utf-8");
+    await fs.writeFile(fullPath, output, "utf-8");
   }
 
   const changedFiles = [...pending.keys()].map((p) =>
