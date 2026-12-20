@@ -5,13 +5,14 @@ import { routeAfterPlanner, routeAfterTests } from "./routers.js";
 
 import { codeReader } from "../agents/codeReader.js";
 import { planner } from "../agents/planner.js";
+import { codeWriter } from "../agents/codeWriter.js";
 
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
     // 1. Agents register karo
     .addNode("code_reader", codeReader)
     .addNode("planner", planner)
-    .addNode("code_writer", nodes.codeWriter)
+    .addNode("code_writer", codeWriter)
     .addNode("test_writer", nodes.testWriter)
     .addNode("run_tests", nodes.runTests)
     .addNode("pr_opener", nodes.prOpener)
