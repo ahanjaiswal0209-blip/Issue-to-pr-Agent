@@ -2,7 +2,7 @@ import path from "node:path";
 import { simpleGit } from "simple-git";
 import { config } from "../config.js";
 
-function assertInsideWorkspace(repoPath) {
+export function assertInsideWorkspace(repoPath) {
   const workspaceRoot = path.resolve(config.workspaceDir);
   const target = path.resolve(repoPath);
   if (!target.startsWith(workspaceRoot + path.sep)) {
