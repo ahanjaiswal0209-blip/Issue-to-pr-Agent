@@ -26,6 +26,7 @@ try {
   console.log("🧠 Plan:", JSON.stringify(finalState.plan, null, 2));
   console.log("📝 Writer summary:", finalState.writerSummary);
   console.log("🩹 Patch:\n" + finalState.patch);
+  console.log("🧪 Test result:", finalState.testResult);
 } catch (err) {
   console.error("❌", err.message);
   process.exit(1);

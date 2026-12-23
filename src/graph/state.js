@@ -26,6 +26,7 @@ export const AgentState = Annotation.Root({
   writerSummary: Annotation(),
   tests: Annotation(),
   testResult: Annotation(),
+  testOutput: Annotation(),
   prUrl: Annotation(),
 
   // Retry counter

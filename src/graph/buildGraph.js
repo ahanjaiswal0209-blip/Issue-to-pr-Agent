@@ -6,6 +6,7 @@ import { routeAfterPlanner, routeAfterTests } from "./routers.js";
 import { codeReader } from "../agents/codeReader.js";
 import { planner } from "../agents/planner.js";
 import { codeWriter } from "../agents/codeWriter.js";
+import { runTests } from "../agents/runTests.js";
 
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
@@ -14,7 +15,7 @@ export function buildGraph() {
     .addNode("planner", planner)
     .addNode("code_writer", codeWriter)
     .addNode("test_writer", nodes.testWriter)
-    .addNode("run_tests", nodes.runTests)
+    .addNode("run_tests", runTests)
     .addNode("pr_opener", nodes.prOpener)
 
     // 2. Seedhe raaste
