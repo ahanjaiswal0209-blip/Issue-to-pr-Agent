@@ -63,3 +63,24 @@ export async function runRepoTests(repoPath) {
     output: result.output,
   };
 }
+
+const BROKEN_TEST_SIGNS = [
+  "ERR_MODULE_NOT_FOUND",
+  "Cannot find module",
+  "SyntaxError",
+];
+
+export async function runIssueTest(repoPath, testPath) {
+  const result = await runInSandbox(repoPath, `node --test ${testPath}`, {
+    network: false,
+    timeoutMs: TEST_TIMEOUT_MS,
+  });
+
+  if (result.timedOut) return { status: "broken", output: result.output };
+  if (result.exitCode === 0) return { status: "pass", output: result.output };
+
+  const isBroken = BROKEN_TEST_SIGNS.some((sign) =>
+    result.output.includes(sign),
+  );
+  return { status: isBroken ? "broken" : "fail", output: result.output };
+}

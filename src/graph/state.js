@@ -28,6 +28,7 @@ export const AgentState = Annotation.Root({
   issueTestPath: Annotation(),
   issueTestCheck: Annotation(),
   testFeedback: Annotation(),
+  testCheckResult: Annotation(),
   testWriterRounds: Annotation({
     reducer: (oldValue, newValue) => newValue,
     default: () => 0,
