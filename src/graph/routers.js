@@ -12,7 +12,9 @@ export function routeAfterPlanner(state) {
 }
 
 export function routeAfterTests(state) {
-  if (state.testResult === "pass") return "pass";
+  if (state.testResult === "pass" || state.testResult === "no_tests")
+    return "pass";
+  if (state.testResult === "error") return "give_up";
   if (state.attempts >= MAX_ATTEMPTS) return "give_up";
   return "retry";
 }
