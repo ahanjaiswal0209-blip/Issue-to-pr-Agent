@@ -11,10 +11,11 @@ export function routeAfterPlanner(state) {
   return "ready";
 }
 
-export function routeAfterTests(state) {
-  if (state.testResult === "pass" || state.testResult === "no_tests")
-    return "pass";
-  if (state.testResult === "error") return "give_up";
-  if (state.attempts >= MAX_ATTEMPTS) return "give_up";
-  return "retry";
+export const MAX_TEST_WRITER_ROUNDS = 3;
+
+export function routeAfterCheckTest(state) {
+  if (state.testCheckResult === "red") return "red";
+  if (state.testCheckResult === "error") return "give_up";
+  if (state.testWriterRounds < MAX_TEST_WRITER_ROUNDS) return "rewrite";
+  return "unverified";
 }

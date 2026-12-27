@@ -22,7 +22,8 @@ export async function codeWriter(state) {
   console.log(`✍️  Code Writer: attempt ${state.attempts + 1}`);
 
   // 1. Start every attempt from the original code, but keep the issue test
-  await resetWorkspace(state.repoPath, { keep: [ISSUE_TEST_DIR] });
+  const keep = state.testCheckResult === "red" ? [ISSUE_TEST_DIR] : [];
+  await resetWorkspace(state.repoPath, { keep });
 
   // 2. Fresh content of the files the plan wants to change
   const files = await loadFilesForPlan(
@@ -43,7 +44,7 @@ export async function codeWriter(state) {
   ];
 
   // 3a. Show the issue test (read-only) so the fix targets the right behaviour
-  if (state.issueTestPath) {
+  if (state.issueTestPath && state.testCheckResult === "red") {
     const testContent = await fs
       .readFile(path.join(state.repoPath, state.issueTestPath), "utf-8")
       .catch(() => null);

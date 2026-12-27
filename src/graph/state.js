@@ -25,6 +25,7 @@ export const AgentState = Annotation.Root({
   patch: Annotation(),
   writerSummary: Annotation(),
   tests: Annotation(),
+  verified: Annotation(),
   issueTestPath: Annotation(),
   issueTestCheck: Annotation(),
   testFeedback: Annotation(),
