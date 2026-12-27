@@ -1,3 +1,5 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import {
   SystemMessage,
   HumanMessage,
@@ -9,6 +11,7 @@ import {
   CODE_WRITER_SYSTEM_PROMPT,
   buildCodeWriterTask,
 } from "./codeWriterPrompt.js";
+import { ISSUE_TEST_DIR } from "./testSchema.js";
 import { loadFilesForPlan } from "../repo/loadFiles.js";
 import { applyEdits } from "../repo/applyEdits.js";
 import { resetWorkspace, getDiff } from "../repo/git.js";
@@ -18,8 +21,8 @@ const MAX_EDIT_TRIES = 3;
 export async function codeWriter(state) {
   console.log(`✍️  Code Writer: attempt ${state.attempts + 1}`);
 
-  // 1. Start every attempt from the original code
-  await resetWorkspace(state.repoPath);
+  // 1. Start every attempt from the original code, but keep the issue test
+  await resetWorkspace(state.repoPath, { keep: [ISSUE_TEST_DIR] });
 
   // 2. Fresh content of the files the plan wants to change
   const files = await loadFilesForPlan(
@@ -39,6 +42,29 @@ export async function codeWriter(state) {
     ),
   ];
 
+  // 3a. Show the issue test (read-only) so the fix targets the right behaviour
+  if (state.issueTestPath) {
+    const testContent = await fs
+      .readFile(path.join(state.repoPath, state.issueTestPath), "utf-8")
+      .catch(() => null);
+    if (testContent) {
+      messages.push(
+        new HumanMessage(
+          `## The test your change must pass (read-only, do not edit it)\n### ${state.issueTestPath}\n\`\`\`\n${testContent}\n\`\`\``,
+        ),
+      );
+    }
+  }
+
+  // 3b. On a retry, show why the previous attempt failed
+  if (state.attempts > 0 && state.testOutput) {
+    messages.push(
+      new HumanMessage(
+        `Your previous fix failed the tests. Test output:\n${state.testOutput}\nWrite a different fix.`,
+      ),
+    );
+  }
+
   let response;
   let result = { applied: false, errors: [] };
 
@@ -46,9 +72,20 @@ export async function codeWriter(state) {
   for (let tryNumber = 1; tryNumber <= MAX_EDIT_TRIES; tryNumber++) {
     response = await model.invoke(messages);
 
+    const testEdits = response.edits.filter((e) =>
+      e.path.startsWith(`${ISSUE_TEST_DIR}/`),
+    );
     const offPlan = response.edits.filter((e) => !allowedPaths.has(e.path));
+
     if (response.edits.length === 0) {
       result = { applied: false, errors: ["No edits were returned."] };
+    } else if (testEdits.length > 0) {
+      result = {
+        applied: false,
+        errors: testEdits.map(
+          (e) => `${e.path} is a read-only test. Fix the code, not the test.`,
+        ),
+      };
     } else if (offPlan.length > 0) {
       result = {
         applied: false,
