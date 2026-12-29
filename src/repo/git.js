@@ -12,11 +12,13 @@ export function assertInsideWorkspace(repoPath) {
   }
 }
 
-export async function resetWorkspace(repoPath) {
+export async function resetWorkspace(repoPath, { keep = [] } = {}) {
   assertInsideWorkspace(repoPath);
   const git = simpleGit(repoPath);
   await git.raw(["reset", "--hard", "HEAD"]); // undo changes to tracked files
-  await git.raw(["clean", "-fd"]); // delete new untracked files and folders
+
+  const excludeArgs = keep.flatMap((p) => ["-e", p]);
+  await git.raw(["clean", "-fd", ...excludeArgs]); // delete new files, except the kept ones
 }
 
 export async function getDiff(repoPath) {

@@ -1,40 +1,48 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
 import { AgentState } from "./state.js";
 import * as nodes from "./nodes.js";
-import { routeAfterPlanner, routeAfterTests } from "./routers.js";
-
 import { codeReader } from "../agents/codeReader.js";
 import { planner } from "../agents/planner.js";
+import { testWriter } from "../agents/testWriter.js";
+import { checkTest } from "../agents/checkTest.js";
 import { codeWriter } from "../agents/codeWriter.js";
 import { runTests } from "../agents/runTests.js";
+import {
+  routeAfterPlanner,
+  routeAfterCheckTest,
+  routeAfterTests,
+} from "./routers.js";
 
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
-    // 1. Agents register karo
     .addNode("code_reader", codeReader)
     .addNode("planner", planner)
+    .addNode("test_writer", testWriter)
+    .addNode("check_test", checkTest)
     .addNode("code_writer", codeWriter)
-    .addNode("test_writer", nodes.testWriter)
     .addNode("run_tests", runTests)
     .addNode("pr_opener", nodes.prOpener)
 
-    // 2. Seedhe raaste
     .addEdge(START, "code_reader")
     .addEdge("code_reader", "planner")
-    .addEdge("code_writer", "test_writer")
-    // TODO(phase-7): retry pe tests dobara likhne hain ya sirf code fix?
-    .addEdge("test_writer", "run_tests")
+    .addEdge("test_writer", "check_test")
+    .addEdge("code_writer", "run_tests")
     .addEdge("pr_opener", END)
 
-    // 3. If-else raaste
+    .addConditionalEdges("planner", routeAfterPlanner, {
+      ready: "test_writer",
+      need_context: "code_reader",
+    })
+    .addConditionalEdges("check_test", routeAfterCheckTest, {
+      red: "code_writer",
+      rewrite: "test_writer",
+      unverified: "code_writer",
+      give_up: END,
+    })
     .addConditionalEdges("run_tests", routeAfterTests, {
       pass: "pr_opener",
       retry: "code_writer",
       give_up: END,
-    })
-    .addConditionalEdges("planner", routeAfterPlanner, {
-      ready: "code_writer",
-      need_context: "code_reader",
     });
 
   return workflow.compile();

@@ -27,6 +27,12 @@ try {
   console.log("📝 Writer summary:", finalState.writerSummary);
   console.log("🩹 Patch:\n" + finalState.patch);
   console.log("🧪 Test result:", finalState.testResult);
+  console.log(
+    "🎯 Issue test:",
+    finalState.issueTestCheck,
+    `(${finalState.testCheckResult})`,
+  );
+  console.log("✅ Verified:", finalState.verified);
 } catch (err) {
   console.error("❌", err.message);
   process.exit(1);
