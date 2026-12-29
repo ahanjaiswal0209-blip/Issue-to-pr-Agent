@@ -9,17 +9,40 @@ import {
 } from "./testWriterPrompt.js";
 import { resetWorkspace } from "../repo/git.js";
 
+// Adds "1: ", "2: " ... in front of each line so error line numbers make sense
+function withLineNumbers(text) {
+  return text
+    .split("\n")
+    .map((line, index) => `${index + 1}: ${line}`)
+    .join("\n");
+}
+
+// Reads the previous test file; returns "" if it does not exist
+async function readPreviousTest(fullPath) {
+  try {
+    return await fs.readFile(fullPath, "utf-8");
+  } catch {
+    return "";
+  }
+}
+
 export async function testWriter(state) {
   const round = state.testWriterRounds + 1;
   console.log(`🧪 Test Writer: round ${round}`);
 
-  // 1. Start from the original code
+  // 1. Where the test goes (decided by our code, not the model)
+  const testPath = getIssueTestPath(state.issue.number);
+  const fullPath = path.join(state.repoPath, testPath);
+
+  // 2. Save the previous test BEFORE reset deletes it
+  const previousTest = state.testFeedback
+    ? await readPreviousTest(fullPath)
+    : "";
+
+  // 3. Start from the original code
   await resetWorkspace(state.repoPath);
 
-  // 2. Where the test goes (decided by our code, not the model)
-  const testPath = getIssueTestPath(state.issue.number);
-
-  // 3. Ask the model for the test (issue + code only, no plan)
+  // 4. Ask the model for the test (issue + code only, no plan)
   const messages = [
     new SystemMessage(TEST_WRITER_SYSTEM_PROMPT),
     new HumanMessage(
@@ -31,9 +54,14 @@ export async function testWriter(state) {
     ),
   ];
   if (state.testFeedback) {
+    const previousPart = previousTest
+      ? `Your previous test (with line numbers, the numbers are NOT part of the code):\n${withLineNumbers(previousTest)}\n\n`
+      : "";
     messages.push(
       new HumanMessage(
-        `Your previous test was rejected:\n${state.testFeedback}\nWrite a better test that fails on the current code.`,
+        `${previousPart}It was rejected for this reason:\n${state.testFeedback}\n\n` +
+          `Find the exact problem (check the line mentioned in the error), fix it, ` +
+          `and return the complete corrected test file. It must run and fail on the current code.`,
       ),
     );
   }
@@ -43,8 +71,7 @@ export async function testWriter(state) {
   });
   const result = await model.invoke(messages);
 
-  // 4. Write the test file into the repo
-  const fullPath = path.join(state.repoPath, testPath);
+  // 5. Write the test file into the repo
   await fs.mkdir(path.dirname(fullPath), { recursive: true });
   await fs.writeFile(fullPath, result.content, "utf-8");
 
