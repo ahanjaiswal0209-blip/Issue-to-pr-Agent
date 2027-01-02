@@ -67,6 +67,7 @@ async function main() {
     process.exit(1);
   }
 
+  await checkDocker();
   const { issue, repoPath, fileTree } = await prepareRun(issueUrl);
   console.log(`\n🎯 Issue: ${issue.title}\n`);
 

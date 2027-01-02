@@ -15,6 +15,8 @@ import {
   routeAfterApproval,
 } from "./routers.js";
 
+import { prOpener } from "./prOpener.js";
+
 export function buildGraph() {
   const workflow = new StateGraph(AgentState)
     .addNode("code_reader", codeReader)
@@ -24,7 +26,7 @@ export function buildGraph() {
     .addNode("code_writer", codeWriter)
     .addNode("run_tests", runTests)
     .addNode("human_approval", humanApproval)
-    .addNode("pr_opener", nodes.prOpener)
+    .addNode("pr_opener", prOpener) // pehle: nodes.prOpener (dummy)
     .addEdge(START, "code_reader")
     .addEdge("code_reader", "planner")
     .addEdge("test_writer", "check_test")
