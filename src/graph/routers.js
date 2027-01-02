@@ -29,3 +29,7 @@ export function routeAfterTests(state) {
   if (state.attempts >= MAX_ATTEMPTS) return "give_up";
   return "retry";
 }
+
+export function routeAfterApproval(state) {
+  return state.approved === true ? "approved" : "rejected";
+}

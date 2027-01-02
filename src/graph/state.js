@@ -36,6 +36,10 @@ export const AgentState = Annotation.Root({
   }),
   testResult: Annotation(),
   testOutput: Annotation(),
+  approved: Annotation({
+    reducer: (current, update) => update,
+    default: () => false,
+  }),
   prUrl: Annotation(),
 
   // Retry counter
